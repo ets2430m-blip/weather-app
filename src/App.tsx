@@ -1,34 +1,13 @@
 import { useState } from 'react'
-import { findCity, getWeather } from './api'
-import type { City, Weather, Status } from './types'
+import { useWeather } from './useWeather'
 
 function App() {
   const [query, setQuery] = useState('')
-  const [status, setStatus] = useState<Status>('idle')
-  const [city, setCity] = useState<City | null>(null)
-  const [weather, setWeather] = useState<Weather | null>(null)
+  const { status, city, weather, search } = useWeather()
 
-  const search = async () => {
+  const submit = () => {
     const name = query.trim()
-    if (name === '') return
-
-    setStatus('loading')
-
-    try {
-      const found = await findCity(name)
-
-      if (found === null) {
-        setStatus('notfound')
-        return
-      }
-
-      const result = await getWeather(found)
-      setCity(found)
-      setWeather(result)
-      setStatus('success')
-    } catch {
-      setStatus('error')
-    }
+    if (name !== '') search(name)
   }
 
   return (
@@ -39,10 +18,10 @@ function App() {
         <input
           value={query}
           onChange={e => setQuery(e.target.value)}
-          onKeyDown={e => e.key === 'Enter' && search()}
+          onKeyDown={e => e.key === 'Enter' && submit()}
           placeholder="Введите город"
         />
-        <button onClick={search}>Найти</button>
+        <button onClick={submit}>Найти</button>
       </div>
 
       {status === 'idle' && <p>Введите город и нажмите «Найти»</p>}
